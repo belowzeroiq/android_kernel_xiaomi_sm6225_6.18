@@ -1,9 +1,9 @@
 ### AnyKernel3 Ramdisk Mod Script
-## tapas / topaz (SM6225) — Linux 6.18.67-cronoxremix-v1.0
+## tapas / topaz (SM6225) — Linux 6.18.70-Zepharo-X1 by GRIM
 
 ### AnyKernel setup
 properties() { '
-kernel.string=6.18.67-cronoxremix-v1.0 by sanketrohilla
+kernel.string=6.18.70-Zepharo-X1-by GRIM.
 do.devicecheck=1
 do.modules=0
 do.systemless=0
