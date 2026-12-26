@@ -137,7 +137,7 @@ case "$LTO_MODE" in
 esac
 
 if [ "$STAGE" = "all" ] || [ "$STAGE" = "gki" ]; then
-echo "=== Phase 1: Configure GKI 6.18.67 (VARIANT=$VARIANT, LTO=$LTO_MODE, LOCALVERSION=$LOCALVERSION) ==="
+echo "=== Phase 1: Configure GKI 6.18.70 (VARIANT=$VARIANT, LTO=$LTO_MODE, LOCALVERSION=$LOCALVERSION) ==="
 cp -f "$ASSETS/gki_618.config" "$OUT/.config"
 "$COMMON/scripts/config" --file "$OUT/.config" \
   --set-str LOCALVERSION "$LOCALVERSION" \
@@ -301,17 +301,17 @@ esac
 echo "=== Phase 2: Build GKI Image & in-tree modules ($VAR_LABEL / $LTO_SUFFIX, j=$BUILD_JOBS) ==="
 print_stats "Phase 2 start"
 run_nice make -C "$COMMON" O="$OUT" ARCH=arm64 LLVM=1 LLVM_IAS=1 LOCALVERSION= \
-  KBUILD_BUILD_USER=root KBUILD_BUILD_HOST=sanketrohilla -j"$BUILD_JOBS" \
+  KBUILD_BUILD_USER=root KBUILD_BUILD_HOST=GRIM-j"$BUILD_JOBS" \
   Image
 print_stats "Phase 2 Image done"
 run_nice make -C "$COMMON" O="$OUT" ARCH=arm64 LLVM=1 LLVM_IAS=1 LOCALVERSION= \
-  KBUILD_BUILD_USER=root KBUILD_BUILD_HOST=sanketrohilla -j"$BUILD_JOBS" \
+  KBUILD_BUILD_USER=root KBUILD_BUILD_HOST=GRIM-j"$BUILD_JOBS" \
   modules
 print_stats "Phase 2 end"
 
 KREL=$(cat "$OUT/include/config/kernel.release")
 echo "kernel.release=$KREL"
-EXPECTED_KREL="6.18.67${LOCALVERSION}"
+EXPECTED_KREL="6.18.70${LOCALVERSION}"
 [ "$KREL" = "$EXPECTED_KREL" ] || { echo "MISMATCH: $KREL != $EXPECTED_KREL"; exit 1; }
 fi
 
@@ -329,14 +329,14 @@ fi
 
 KREL=$(cat "$OUT/include/config/kernel.release")
 echo "kernel.release=$KREL"
-EXPECTED_KREL="6.18.67${LOCALVERSION}"
+EXPECTED_KREL="6.18.70${LOCALVERSION}"
 [ "$KREL" = "$EXPECTED_KREL" ] || { echo "MISMATCH: $KREL != $EXPECTED_KREL"; exit 1; }
 
 echo "=== Phase 3: Build soc, tapas-extra (incl. stm_nfc_i2c.ko, ashmem.ko), adsprpc-515 ==="
 print_stats "Phase 3 start"
 DATAIPA_HDRS="$VENDOR/xiaomi/dataipa-headers/include"
 run_nice make -C "$COMMON" O="$OUT" ARCH=arm64 LLVM=1 LLVM_IAS=1 -j"$BUILD_JOBS" M="$SOC" \
-  KBUILD_BUILD_USER=root KBUILD_BUILD_HOST=sanketrohilla \
+  KBUILD_BUILD_USER=root KBUILD_BUILD_HOST=GRIM \
   NOSTDINC_FLAGS="-nostdinc -I$SOC/include -I$SOC/include/uapi -I$SOC/arch/arm64/include" \
   KCFLAGS="-Wno-error -Werror=incompatible-function-pointer-types -include $SOC/gen/autoconf_vendor.h -I$COMMON -Wno-missing-prototypes -Wno-missing-declarations" \
   modules 2>&1 | tee "$LOGDIR/soc.log"
@@ -344,14 +344,14 @@ find "$SOC" -name '*.ko' -exec cp -f {} "$PAYLOAD/" \;
 find "$SOC" -type f \( -name '*.o' -o -name '*.a' -o -name '.*.cmd' -o -name '*.mod' -o -name '*.mod.c' \) -delete
 
 run_nice make -C "$COMMON" O="$OUT" ARCH=arm64 LLVM=1 LLVM_IAS=1 -j"$BUILD_JOBS" M="$VENDOR/tapas-extra" \
-  SOC="$SOC" KBUILD_BUILD_USER=root KBUILD_BUILD_HOST=sanketrohilla \
+  SOC="$SOC" KBUILD_BUILD_USER=root KBUILD_BUILD_HOST=GRIM \
   KBUILD_EXTRA_SYMBOLS="$SOC/Module.symvers" \
   KCFLAGS="-Werror=incompatible-function-pointer-types" modules 2>&1 | tee "$LOGDIR/tapas_extra.log"
 find "$VENDOR/tapas-extra" -name '*.ko' -exec cp -f {} "$PAYLOAD/" \;
 find "$VENDOR/tapas-extra" -type f \( -name '*.o' -o -name '*.a' -o -name '.*.cmd' -o -name '*.mod' -o -name '*.mod.c' \) -delete
 
 run_nice make -C "$COMMON" O="$OUT" ARCH=arm64 LLVM=1 LLVM_IAS=1 -j"$BUILD_JOBS" M="$VENDOR/xiaomi/adsprpc-515" \
-  SOC="$SOC" KBUILD_BUILD_USER=root KBUILD_BUILD_HOST=sanketrohilla \
+  SOC="$SOC" KBUILD_BUILD_USER=root KBUILD_BUILD_HOST=GRIM \
   KBUILD_EXTRA_SYMBOLS="$SOC/Module.symvers" \
   KCFLAGS="-Werror=incompatible-function-pointer-types -include $ASSETS/tp-autoconf.h" modules 2>&1 | tee "$LOGDIR/adsprpc.log"
 find "$VENDOR/xiaomi/adsprpc-515" -name '*.ko' -exec cp -f {} "$PAYLOAD/" \;
@@ -401,7 +401,7 @@ for entry in "${REPOS[@]}"; do
   NOSTD_PRE="-nostdinc -I$DATAIPA_HDRS -I$DATAIPA_HDRS/uapi -I$SOC/include -I$SOC/include/uapi"
   if ! LLD_THREADS="$TP_LLD_THREADS" run_nice make -C "$COMMON" O="$OUT" ARCH=arm64 LLVM=1 LLVM_IAS=1 M="$D" -j"$TP_JOBS" modules \
     KERNEL_SRC="$COMMON" KERNEL_ROOT="$COMMON" \
-    KBUILD_BUILD_USER=root KBUILD_BUILD_HOST=sanketrohilla \
+    KBUILD_BUILD_USER=root KBUILD_BUILD_HOST=GRIM \
     CONFIG_ARCH_KHAJE=y KBUILD_EXTRA_SYMBOLS="$SYMS" \
     NOSTDINC_FLAGS="$NOSTD_PRE$EI" \
     KCFLAGS="-Wno-error -include $TPCONF $TP_UFLAGS $defs" $vars > "$LOGDIR/$name.log" 2>&1; then
@@ -461,9 +461,9 @@ cp -f "$STAGE1_TAR" "$AK3_WORK/stage1_modules.tar.gz"
 cp -f "$VDLKM_IMG" "$AK3_WORK/vdlkm_tapas.img"
 
 VER_TAG=""
-ZIP_NAME="AnyKernel3-6.18.67-tapas-topaz-${VAR_LABEL}-${LTO_SUFFIX}.zip"
+ZIP_NAME="AnyKernel3-6.18.70-tapas-topaz-${VAR_LABEL}-${LTO_SUFFIX}.zip"
 
-sed -i "s/^kernel\.string=.*/kernel.string=${KREL} (${VAR_LABEL}\/${LTO_SUFFIX}) by sanketrohilla/" "$AK3_WORK/anykernel.sh"
+sed -i "s/^kernel\.string=.*/kernel.string=${KREL} (${VAR_LABEL}\/${LTO_SUFFIX}) by GRIM/" "$AK3_WORK/anykernel.sh"
 cat > "$AK3_WORK/banner" <<EOF
 ========================================
   ${KREL} Universal AK3
