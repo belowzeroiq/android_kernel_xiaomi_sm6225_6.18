@@ -1,5 +1,5 @@
-# Manual Full Clang LTO multi-variant decoupled 2-stage build workflow (tapas/topaz 6.18.67 LTS)
-name: Build 6.18.67 tapas/topaz Kernel (Full Clang LTO)
+# Manual Full Clang LTO multi-variant decoupled 2-stage build workflow (tapas/topaz 6.18.x LTS)
+name: Main build workflow (tapas/topaz 6.18.x LTS)
 
 on:
   workflow_dispatch:
@@ -25,7 +25,7 @@ on:
       localversion:
         description: "Kernel LOCALVERSION suffix (clean without -android17- for Android 13-17+ libvintf compatibility)"
         required: true
-        default: "-cronoxremix-v1.0"
+        default: "-Zepharo-X1"
         type: string
       gki_run_id:
         description: "Optional CI run ID with out-gki-* artifacts to skip Stage 1 rebuild"
