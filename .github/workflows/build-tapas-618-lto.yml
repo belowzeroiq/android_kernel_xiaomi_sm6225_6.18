@@ -11,14 +11,9 @@ on:
         type: choice
         options:
           - all
-          - cos-all
           - aosp-all
           - bakasu
           - noksu
-          - cos
-          - cos-noksu
-          - ksunext
-          - cos-ksunext
       lto_mode:
         description: "Clang LTO mode (full = CONFIG_LTO_CLANG_FULL, thin = CONFIG_LTO_CLANG_THIN)"
         required: true
@@ -52,10 +47,9 @@ jobs:
         id: set-matrix
         run: |
           case "${{ inputs.variant }}" in
-            all)      V='["bakasu","noksu","cos","cos-noksu","ksunext","cos-ksunext"]' ;;
-            cos-all)  V='["cos","cos-noksu","cos-ksunext"]' ;;
-            aosp-all) V='["bakasu","noksu","ksunext"]' ;;
-            bakasu|noksu|cos|cos-noksu|ksunext|cos-ksunext)
+            all)      V='["bakasu","noksu"]' ;;
+            aosp-all) V='["bakasu","noksu"]' ;;
+            bakasu|noksu)
               V="[\"${{ inputs.variant }}\"]"
               ;;
             *)

@@ -12,11 +12,11 @@ runs:
     - name: Fetch Android Common Kernel source
       shell: bash
       run: |
-        rm -rf "$PWD/common"
+        rm -rf "$PWD/ws/common"
         git clone --depth=1 --branch android17-6.18-lts --filter=blob:none --no-tags \
           https://android.googlesource.com/kernel/common \
-          "$PWD/common"
-        git -C "$PWD/common" rev-parse --verify HEAD
+          "$PWD/ws/common"
+        git -C "$PWD/ws/common" rev-parse --verify HEAD
 
     - name: Configure swap, shield runner agent, and free disk space
       shell: bash

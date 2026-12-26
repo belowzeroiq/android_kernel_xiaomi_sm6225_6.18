@@ -76,7 +76,7 @@ Grab the latest release from [GitHub Releases](https://github.com/SanketRohilla/
 ## Building via GitHub Actions
 
 Trigger **[Build 6.18.67 tapas/topaz Kernel (Full Clang LTO)](.github/workflows/build-tapas-618-lto.yml)** via `workflow_dispatch`:
-- `variant`: choose `bakasu`, `noksu`, `cos`, or multi-variant modes defined in the workflow
+- `variant`: choose `bakasu`, `noksu`, or multi-variant modes defined in the workflow
 - `lto_mode`: `full` | `thin`
 - `localversion`: e.g. `-cronoxremix-v1.0.6`
 
