@@ -88,6 +88,15 @@ jobs:
             "$PWD/ws/common"
           git -C "$PWD/ws/common" rev-parse --verify HEAD
 
+      - name: Apply Android Common Kernel addon
+        shell: bash
+        run: |
+          patch_source="$PWD/ws/common-addon/qcom,bengal.h"
+          patch_target="$PWD/ws/common/include/dt-bindings/interconnect/qcom,bengal.h"
+          test -f "$patch_source"
+          mkdir -p "$(dirname "$patch_target")"
+          cp -f "$patch_source" "$patch_target"
+
       - name: Stage 1 - Build GKI Image & In-Tree Modules (${{ matrix.variant }})
         env:
           STAGE: gki
