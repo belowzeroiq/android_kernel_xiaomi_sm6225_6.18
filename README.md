@@ -80,6 +80,22 @@ Trigger **[Build 6.18.67 tapas/topaz Kernel (Full Clang LTO)](.github/workflows/
 - `lto_mode`: `full` | `thin`
 - `localversion`: e.g. `-cronoxremix-v1.0.6`
 
+## Local build
+
+Run the complete setup and build from one script:
+
+```bash
+bash scripts/local-build.sh
+```
+
+Override the build settings with environment variables:
+
+```bash
+VARIANT=noksu STAGE=all LTO_MODE=full \
+LOCALVERSION="-cronoxremix-v1.0" \
+bash scripts/local-build.sh
+```
+
 ---
 
 ## Credits & References
